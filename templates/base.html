@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}River Fish Explorer{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main navigation">
+<a class="brand" href="/">River Fish Explorer</a>
+<div class="links">
+{% for endpoint, label in [('home','Home'),('dashboard','Dashboard'),('site_list','Sites'),('about','About the Data')] %}
+<a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint or (endpoint == 'site_list' and request.endpoint == 'site_detail') %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</div>
+</nav></header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer><div>River Fish Explorer <span>Environment Agency freshwater fish survey data</span></div></footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+<div>
+<h1>Explore freshwater<br>fish surveys</h1>
+<p>See which fish were recorded, compare catches and explore individual fish lengths across survey sites in the Weaver catchment.</p>
+<div class="actions"><a class="button" href="/dashboard">Open dashboard</a><a class="button secondary" href="/sites">Browse sites</a></div>
+</div>
+<div class="hero-overview">
+<h2>Survey data at a glance</h2>
+{% for key, label in [('sites','Survey sites'), ('surveys','Surveys in this export'), ('species','Recorded taxa')] %}
+<div><strong>{{ overview[key] }}</strong><span>{{ label }}</span></div>
+{% endfor %}
+</div>
+</section>
+<section class="home-note"><h2>From catch records to fish lengths</h2>
+<p>Choose a site, species or date range to explore records from the supplied Environment Agency export. The <a href="/about">About the Data</a> page explains how to interpret exact catches and abundance ranges.</p></section>
+{% endblock %}

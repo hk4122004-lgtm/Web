@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Sites | River Fish Explorer{% endblock %}
+{% block content %}
+<h1>Survey sites</h1>
+<p class="intro">Choose a location to see its available surveys and fish records.</p>
+<div class="site-grid">
+{% for s in sites %}
+<article class="panel site-card"><h2><a href="{{ url_for('site_detail', site=s.id) }}">{{ s.name }}</a></h2><p>{{ s.river }}</p><p class="note">Grid reference {{ s.grid or 'unavailable' }}</p></article>
+{% endfor %}
+</div>
+{% endblock %}

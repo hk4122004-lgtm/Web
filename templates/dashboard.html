@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | River Fish Explorer{% endblock %}
+{% block content %}
+<h1>Survey dashboard</h1>
+<p class="intro">Explore recorded catches and measured fish across survey sites.</p>
+<form class="panel filters" id="filters">
+<label>Site<select name="site"><option value="">All sites</option>{% for s in sites %}<option value="{{ s.id }}">{{ s.name }} · {{ s.river }}</option>{% endfor %}</select></label>
+<label>Species<select name="species"><option value="">All species</option>{% for s in species %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select></label>
+<label>From<input name="start" type="date"></label>
+<label>To<input name="end" type="date"></label>
+<div class="actions"><button>Apply</button><button class="secondary" type="button" id="reset">Reset</button></div>
+</form>
+<noscript>Enable JavaScript to use the dashboard.</noscript>
+<p id="status" role="status" aria-live="polite">Loading survey records…</p>
+<div id="results" hidden>
+<section class="metrics" aria-label="Selection summary">
+{% for id, label in [('sites','Selected sites'), ('surveys','Surveys'), ('species','Recorded taxa'), ('lengths','Measured fish')] %}
+<div class="panel metric"><strong id="metric-{{ id }}">0</strong><span>{{ label }}</span></div>
+{% endfor %}
+</section>
+<div class="charts">
+<section class="panel">
+<h2>Recorded catches by species</h2>
+<p class="note">Totals use exact recorded catches. Abundance ranges appear in the records table.</p>
+<div id="bars"></div><details><summary>View catch totals as a table</summary><div id="bar-table"></div></details>
+</section>
+<section class="panel">
+<h2>Fish-length distribution</h2>
+<label class="length-label">Measured species<select id="length-species"></select></label>
+<p class="note" id="length-note"></p>
+<div id="lengths"></div><details><summary>View length groups as a table</summary><div id="length-table"></div></details>
+</section>
+</div>
+<section class="panel map-panel">
+<h2>Survey site locations</h2>
+<p class="note">British National Grid coordinates. Select a marker to see site details.</p>
+<div id="map"></div><p id="map-detail">Select a site on the map.</p>
+</section>
+<section class="panel">
+<div class="section-head"><h2>Survey records</h2><a id="export" class="button secondary" href="/download">Download filtered CSV</a></div>
+<label class="search">Search records<input id="search" type="search" placeholder="Site, survey, species or date"></label>
+<p class="note" id="record-total" role="status"></p><div id="records"></div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='d3.v5.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

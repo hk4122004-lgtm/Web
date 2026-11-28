@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}About the Data | River Fish Explorer{% endblock %}
+{% block content %}
+<h1>About the data</h1>
+<div class="reading panel">
+<h2>Source</h2>
+<p>The Environment Agency’s National Fish Populations Database (NFPD) records freshwater fish monitoring surveys in England. This dashboard uses the supplied 20 September 2026 export of sites, counts and individual fish lengths.</p>
+<h2>Catches and survey effort</h2>
+<p>Exact catch is the reported count across all survey runs. A flagged zero-catch survey appears as zero. An em dash indicates that the field is unavailable. Abundance ranges retain their original labels, including “Best Run”, and do not contribute to the exact-catch totals.</p>
+<p>Catches describe fish recorded during surveys. Methods, effort and coverage can differ between surveys, so raw catch totals cannot establish population size or population trends.</p>
+<h2>Fish lengths and locations</h2>
+<p>The histogram shows individual fork lengths in millimetres. Some caught fish have no individual length measurement. Site coordinates use the British National Grid, and the map shows their relative positions.</p>
+<h2>References</h2>
+<ul><li>Environment Agency (2022), <em>Freshwater fish surveys (NFPD)</em>, supplied dataset documentation.</li><li><a href="https://environment.data.gov.uk/ecology/explorer/">Environment Agency Ecology &amp; Fish Data Explorer</a></li></ul>
+</div>
+{% endblock %}
