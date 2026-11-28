@@ -48,3 +48,28 @@ Open http://127.0.0.1:5000 in a browser. The first launch builds the SQLite data
 ## Data checks
 
 The files contain 10 sites, 54 catch rows and 596 distinct length records. The catch chart sums `ALL_RUNS` only where an exact count exists for a named species or taxon. The source's explicit zero-catch survey is displayed as zero in the records table. Blank counts are retained as missing values and observed abundance labels are preserved. Measurements are linked by `SURVEY_SPECIES_ID`, and `LW_MEASURED_ID` identifies each measured fish. The histogram groups integer fork lengths into 25 mm bins.
+
+## Coursework rubric
+
+| Criterion | Implementation and evidence |
+| --- | --- |
+| Flask server /20 | `app.py` serves pages, validates filters, returns JSON at `/api/records` and generates filtered CSV. |
+| Data-driven dashboard /20 | The dashboard uses the API to update summary cards, D3 charts, the location map and the records table. The site directory links to dashboard views with the site preselected. |
+| User interface and experience /15 | Shared navigation, responsive layout, labelled controls, keyboard-operable map markers, chart data tables, loading and empty states. |
+| Template language | Jinja inheritance in `templates/base.html`, with loops and conditional rendering in page templates. |
+| Client storage and offline mode | Local storage preserves filters and a complete copy of the supplied dataset. A service worker caches the dashboard and core pages. |
+| Server-side persistence | `data/surveys.sqlite3` survives Flask restarts. It is built from the original CSV files on the first run. |
+| Browser APIs and extensions | Service Worker and Cache Storage keep the interface available offline. Blob and XMLSerializer export a standalone SVG histogram. Additional project features include the interactive grid map, survey detail views and filtered CSV export. |
+| Professional skills | Git history, separate source/data/template directories, dependency declaration and setup documentation. |
+
+### Demonstrate offline mode
+
+1. Start Flask and open the dashboard at http://127.0.0.1:5000. Wait for the results.
+2. Apply a filter. Close the browser completely, then stop Flask.
+3. Reopen the browser and enter the same dashboard address. The saved filter and data are restored. Apply a different filter and export a length chart as SVG to demonstrate offline interaction.
+
+Offline access requires an initial online visit with storage enabled. Service workers work on localhost or HTTPS. Individual site detail pages are cached after visiting them while the worker is active. CSV export requires Flask.
+
+### Inspect the Git history
+
+From the extracted folder, use `git clone coursework-history.bundle RiverFishExplorer-git`, then `git -C RiverFishExplorer-git log --oneline`. The bundle records the existing implementation as a baseline and the subsequent rubric updates. It represents the history created for this package.
