@@ -18,6 +18,7 @@
 </nav></header>
 <main id="main">{% block content %}{% endblock %}</main>
 <footer><div>River Fish Explorer <span>Environment Agency freshwater fish survey data</span></div></footer>
+<script defer src="{{ url_for('static', filename='offline.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

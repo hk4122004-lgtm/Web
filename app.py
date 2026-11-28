@@ -3,7 +3,7 @@ import csv
 from datetime import date
 from io import StringIO
 
-from flask import Flask, Response, abort, g, jsonify, render_template, request
+from flask import Flask, Response, abort, g, jsonify, render_template, request, send_from_directory
 
 from data_store import DATABASE, build, connect
 
@@ -119,6 +119,12 @@ def records_api():
                if row["catch"] in ids]
     site_ids = {row["site_id"] for row in records}
     return jsonify(records=records, lengths=lengths, sites=[s for s in sites() if s["id"] in site_ids])
+
+
+@app.get("/worker.js")
+def service_worker():
+    # Serving at the root gives the worker access to the site's pages.
+    return send_from_directory(app.static_folder, "worker.js", max_age=0)
 
 
 @app.get("/download")

@@ -7,6 +7,37 @@ const storageKey = "river-fish-filters";
 let applied = new URLSearchParams();
 let data = null;
 let currentRequest;
+const snapshotKey = "river-fish-snapshot-v1";
+
+function stored(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function remember(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
+}
+
+function filterSnapshot(snapshot, params) {
+    const records = snapshot.records.filter(row =>
+        (!params.get("site") || String(row.site_id) === params.get("site")) &&
+        (!params.get("species") || String(row.species) === params.get("species")) &&
+        (!params.get("start") || row.date >= params.get("start")) &&
+        (!params.get("end") || row.date <= params.get("end")));
+    const catches = new Set(records.map(row => row.id));
+    const sites = new Set(records.map(row => row.site_id));
+    return {
+        records,
+        lengths: snapshot.lengths.filter(row => catches.has(row.catch)),
+        sites: snapshot.sites.filter(site => sites.has(site.id))
+    };
+}
+
+function showOfflineState(offline) {
+    byId("offline-status").textContent = offline
+        ? "Showing the last saved survey dataset. Filters and chart downloads still work."
+        : "";
+    byId("export").hidden = offline;
+}
 
 function table(id, headings, rows) {
     const host = d3.select("#" + id);
@@ -69,6 +100,7 @@ function drawLengths() {
     const selected = Number(byId("length-species").value);
     const catches = new Set(data.records.filter(r => r.species === selected).map(r => r.id));
     const lengths = data.lengths.filter(r => catches.has(r.catch)).map(r => r.length);
+    byId("save-chart").disabled = !lengths.length;
     if (!lengths.length) {
         byId("length-note").textContent = "No individual lengths in this selection.";
         byId("lengths").replaceChildren();
@@ -149,7 +181,7 @@ function drawRecords() {
         r.species_name || (r.zero ? "No fish recorded" : "Unrecorded"),
         r.exact, r.abundance, r.measured
     ]).filter(r => r.join(" ").toLowerCase().includes(term));
-    byId("record-total").textContent = `Showing ${rows.length} of ${data.records.length} records. CSV uses the applied filters.`;
+    byId("record-total").textContent = `Showing ${rows.length} of ${data.records.length} records.`;
     table("records", ["Site", "Survey ID", "Date", "Method", "Species", "Exact catch", "Abundance", "Measured fish"], rows);
 }
 
@@ -184,17 +216,41 @@ async function load(params, updateUrl = true) {
     byId("status").textContent = "Loading survey records…";
     byId("results").hidden = true;
     try {
-        const response = await fetch("/api/records?" + params, {signal: controller.signal});
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || "Could not load survey records.");
-        if (controller.signal.aborted) return;
-        data = payload;
+        if (params.get("start") && params.get("end") && params.get("start") > params.get("end")) {
+            throw new Error("Start date must be on or before end date.");
+        }
+        let response;
+        let offline = false;
+        try {
+            response = await fetch("/api/records?" + params, {signal: controller.signal});
+        } catch (error) {
+            if (controller.signal.aborted) return;
+            const saved = stored(snapshotKey);
+            if (!saved) throw new Error("No saved survey data yet. Open the dashboard while online first.");
+            data = filterSnapshot(JSON.parse(saved), params);
+            offline = true;
+        }
+        if (response) {
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || "Could not load survey records.");
+            if (controller.signal.aborted) return;
+            data = payload;
+            if (!params.toString()) {
+                remember(snapshotKey, JSON.stringify(payload));
+            } else if (!stored(snapshotKey)) {
+                fetch("/api/records").then(result => {
+                    if (!result.ok) throw new Error("Snapshot unavailable.");
+                    return result.json();
+                }).then(snapshot => remember(snapshotKey, JSON.stringify(snapshot))).catch(() => {});
+            }
+        }
         applied = params;
         render();
+        showOfflineState(offline);
         byId("export").href = "/download?" + applied;
         byId("results").hidden = false;
         byId("status").textContent = data.records.length ? "" : "No survey records match these filters.";
-        try { sessionStorage.setItem(storageKey, params.toString()); } catch (_) { /* Storage is optional. */ }
+        remember(storageKey, params.toString());
         if (updateUrl) {
             const url = "/dashboard" + (params.toString() ? "?" + params : "");
             if (location.pathname + location.search !== url) {
@@ -221,6 +277,21 @@ byId("reset").addEventListener("click", () => {
 });
 byId("search").addEventListener("input", drawRecords);
 byId("length-species").addEventListener("change", drawLengths);
+byId("save-chart").addEventListener("click", () => {
+    const svg = byId("lengths").querySelector("svg").cloneNode(true);
+    const species = byId("length-species").selectedOptions[0].textContent;
+    const title = document.createElementNS(svg.namespaceURI, "title");
+    title.textContent = species + " — fork-length distribution";
+    svg.prepend(title);
+    svg.setAttribute("font-family", "sans-serif");
+    const file = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fish-length-distribution.svg";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 window.addEventListener("popstate", () => {
     const params = new URLSearchParams(location.search);
     restore(params);
@@ -228,7 +299,7 @@ window.addEventListener("popstate", () => {
 });
 let initial = location.search;
 if (!initial) {
-    try { initial = sessionStorage.getItem(storageKey) || ""; } catch (_) { /* Storage is optional. */ }
+    initial = stored(storageKey) || "";
 }
 const params = new URLSearchParams(initial);
 restore(params);

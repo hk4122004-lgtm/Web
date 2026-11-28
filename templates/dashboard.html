@@ -13,6 +13,7 @@
 <noscript>Enable JavaScript to use the dashboard.</noscript>
 <p id="status" role="status" aria-live="polite">Loading survey records…</p>
 <div id="results" hidden>
+<p id="offline-status" class="note" role="status"></p>
 <section class="metrics" aria-label="Selection summary">
 {% for id, label in [('sites','Selected sites'), ('surveys','Surveys'), ('species','Recorded taxa'), ('lengths','Measured fish')] %}
 <div class="panel metric"><strong id="metric-{{ id }}">0</strong><span>{{ label }}</span></div>
@@ -28,6 +29,7 @@
 <h2>Fish-length distribution</h2>
 <label class="length-label">Measured species<select id="length-species"></select></label>
 <p class="note" id="length-note"></p>
+<button id="save-chart" class="secondary" type="button">Save length chart as SVG</button>
 <div id="lengths"></div><details><summary>View length groups as a table</summary><div id="length-table"></div></details>
 </section>
 </div>
